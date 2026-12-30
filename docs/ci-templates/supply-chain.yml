@@ -1,0 +1,22 @@
+# ATIVAR: mover este arquivo para .github/workflows/supply-chain.yml (integracao sem permissao workflows)
+name: Supply-chain security (SCA/SBOM/CodeQL)
+on:
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
+  schedule: [{cron: '17 6 * * 1'}]
+permissions: {contents: read, security-events: write}
+jobs:
+  codeql:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {language: [javascript-typescript]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: {languages: ${{ matrix.language }}}
+      - uses: github/codeql-action/analyze@v3
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anchore/sbom-action@v0
+        with: {format: spdx-json, artifact-name: sbom.spdx.json}
